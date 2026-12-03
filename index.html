@@ -1,8 +1,13 @@
-
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- منع التخزين المؤقت للصفحة لضمان ظهور التحديثات فوراً -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
     <title>AZ السوق الشامل - الموقع الرسمي</title>
     <script src="/js/advanced-fingerprint-tracker.js"></script>
     
@@ -52,7 +57,7 @@
     <meta name="google-site-verification" content="Py26cVMd571vmKQo4rbXGAKTvCgiuTym5A9JfBGFqZQ" />
     
     <!-- PWA Manifest -->
-    <link rel="manifest" href="./manifest.json?v=2">
+    <link rel="manifest" href="./manifest.json?v=3">
     <meta name="theme-color" content="#3498db">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -3820,15 +3825,41 @@ boxes.forEach(box => {
     });
 });
 
+// ===== نظام Service Worker المحدث لمنع احتباس النسخ القديمة =====
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
+        navigator.serviceWorker.register('./sw.js?v=3', { updateViaCache: 'none' })
             .then((registration) => {
                 console.log('✅ Service Worker مسجل بنجاح:', registration);
+
+                // التحقق الفوري من وجود تحديثات عند فتح الصفحة
+                registration.update();
+
+                // مراقبة أي تحديث جديد يطرأ على sw.js
+                registration.addEventListener('updatefound', () => {
+                    const newWorker = registration.installing;
+                    if (newWorker) {
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                console.log('🔄 يتوفر تحديث جديد للتطبيق، جاري التفعيل...');
+                                newWorker.postMessage({ type: 'SKIP_WAITING' });
+                            }
+                        });
+                    }
+                });
             })
             .catch((error) => {
                 console.log('❌ فشل تسجيل Service Worker:', error);
             });
+
+        // إعادة تحميل الصفحة تلقائياً بمجرد استلام النسخة الجديدة للتحكم
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!refreshing) {
+                refreshing = true;
+                window.location.reload();
+            }
+        });
     });
 }
 
