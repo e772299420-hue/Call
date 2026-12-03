@@ -8,359 +8,64 @@
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <!-- مكتبة libphonenumber-js للتحقق من أرقام الهواتف -->
+    <script src="https://unpkg.com/libphonenumber-js@1.12.27/bundle/libphonenumber-max.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        
-        body {
-            background: white;
-            color: #333;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-        }
-        
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-            color: #333;
-            width: 100%;
-            padding: 20px;
-        }
-        
-        .logo-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 15px;
-            gap: 15px;
-        }
-        
-        .logo {
-            width: 80px;
-            height: 80px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            border-radius: 10px;
-            background: transparent;
-        }
-        
-        .logo img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-        
-        .logo-text {
-            font-size: 1.8rem;
-            font-weight: bold;
-            color: #3498db;
-        }
-        
-        .header h1 {
-            font-size: 1.8rem;
-            margin-bottom: 10px;
-            color: #333;
-        }
-        
-        .container {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            width: 100%;
-            max-width: 1200px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-            margin-bottom: 30px;
-            border: 2px solid #3498db;
-        }
-        
-        .form-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: #555;
-        }
-        
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 12px 15px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 16px;
-            transition: border-color 0.3s;
-        }
-        
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-            border-color: #3498db;
-            outline: none;
-        }
-        
-        .required::after {
-            content: " *";
-            color: #f44336;
-        }
-        
-        .location-group {
-            display: flex;
-            gap: 10px;
-        }
-        
-        .location-group input {
-            flex: 1;
-        }
-        
-        .btn {
-            display: inline-block;
-            background: #3498db;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 8px;
-            border: none;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        
-        .btn:hover {
-            background: #2980b9;
-        }
-        
-        .btn-location {
-            background: #2196F3;
-        }
-        
-        .btn-location:hover {
-            background: #0b7dda;
-        }
-        
-        .footer {
-            margin-top: 30px;
-            color: #333;
-            text-align: center;
-            padding: 15px;
-            font-size: 0.9rem;
-            opacity: 0.8;
-            width: 100%;
-        }
-        
-        .footer p {
-            margin: 5px 0;
-        }
-
-        /* تنسيق الإشعارات */
-        .toast-container {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        
-        .toast {
-            padding: 15px 20px;
-            border-radius: 8px;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            min-width: 300px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            animation: slideIn 0.3s ease;
-            transition: opacity 0.3s ease;
-        }
-        
-        .toast.success {
-            background: #4caf50;
-        }
-        
-        .toast.error {
-            background: #f44336;
-        }
-        
-        .toast.info {
-            background: #2196F3;
-        }
-        
-        .toast.welcome {
-            background: #3498db;
-            min-width: 400px;
-        }
-        
-        .toast-content {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .toast-icon {
-            font-size: 20px;
-        }
-        
-        .toast-close {
-            background: none;
-            border: none;
-            color: white;
-            cursor: pointer;
-            font-size: 18px;
-            opacity: 0.8;
-            transition: opacity 0.3s;
-        }
-        
-        .toast-close:hover {
-            opacity: 1;
-        }
-        
-        .toast-progress {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.5);
-            width: 100%;
-            border-radius: 0 0 8px 8px;
-            overflow: hidden;
-        }
-        
-        .toast-progress-bar {
-            height: 100%;
-            background: white;
-            animation: progressBar 10s linear forwards;
-        }
-        
-        @keyframes slideIn {
-            from {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-        
-        @keyframes progressBar {
-            from { width: 100%; }
-            to { width: 0%; }
-        }
-        
-        .loading-spinner {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255,255,255,.3);
-            border-radius: 50%;
-            border-top-color: #fff;
-            animation: spin 1s ease-in-out infinite;
-            margin-right: 10px;
-        }
-        
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: white; color: #333; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .header { text-align: center; margin-bottom: 20px; color: #333; width: 100%; padding: 20px; }
+        .logo-container { display: flex; justify-content: center; align-items: center; margin-bottom: 15px; gap: 15px; }
+        .logo { width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px; background: transparent; }
+        .logo img { width: 100%; height: 100%; object-fit: contain; }
+        .logo-text { font-size: 1.8rem; font-weight: bold; color: #3498db; }
+        .header h1 { font-size: 1.8rem; margin-bottom: 10px; color: #333; }
+        .container { background: white; border-radius: 15px; padding: 20px; width: 100%; max-width: 1200px; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); margin-bottom: 30px; border: 2px solid #3498db; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #3498db; outline: none; }
+        .required::after { content: " *"; color: #f44336; }
+        .location-group { display: flex; gap: 10px; }
+        .location-group input { flex: 1; }
+        .btn { display: inline-block; background: #3498db; color: white; padding: 10px 20px; border-radius: 8px; border: none; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.3s; }
+        .btn:hover { background: #2980b9; }
+        .btn-location { background: #2196F3; }
+        .btn-location:hover { background: #0b7dda; }
+        .footer { margin-top: 30px; color: #333; text-align: center; padding: 15px; font-size: 0.9rem; opacity: 0.8; width: 100%; }
+        .footer p { margin: 5px 0; }
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { padding: 15px 20px; border-radius: 8px; color: white; display: flex; align-items: center; justify-content: space-between; min-width: 300px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); animation: slideIn 0.3s ease; transition: opacity 0.3s ease; }
+        .toast.success { background: #4caf50; }
+        .toast.error { background: #f44336; }
+        .toast.info { background: #2196F3; }
+        .toast.welcome { background: #3498db; min-width: 400px; }
+        .toast-content { display: flex; align-items: center; gap: 10px; }
+        .toast-icon { font-size: 20px; }
+        .toast-close { background: none; border: none; color: white; cursor: pointer; font-size: 18px; opacity: 0.8; transition: opacity 0.3s; }
+        .toast-close:hover { opacity: 1; }
+        .toast-progress { position: absolute; bottom: 0; left: 0; height: 4px; background: rgba(255, 255, 255, 0.5); width: 100%; border-radius: 0 0 8px 8px; overflow: hidden; }
+        .toast-progress-bar { height: 100%; background: white; animation: progressBar 10s linear forwards; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes progressBar { from { width: 100%; } to { width: 0%; } }
+        .loading-spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,.3); border-radius: 50%; border-top-color: #fff; animation: spin 1s ease-in-out infinite; margin-right: 10px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
         @media (max-width: 768px) {
-            .container {
-                padding: 15px;
-            }
-            
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-            
-            .toast {
-                min-width: unset;
-                width: calc(100% - 40px);
-                margin: 0 20px;
-            }
-            
-            .toast.welcome {
-                min-width: unset;
-                width: calc(100% - 40px);
-            }
-            
-            .logo-container {
-                flex-direction: column;
-                gap: 10px;
-            }
+            .container { padding: 15px; }
+            .form-row { grid-template-columns: 1fr; }
+            .toast { min-width: unset; width: calc(100% - 40px); margin: 0 20px; }
+            .toast.welcome { min-width: unset; width: calc(100% - 40px); }
+            .logo-container { flex-direction: column; gap: 10px; }
         }
-        
-        .instructions {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 25px;
-            border-right: 4px solid #3498db;
-        }
-        
-        .instructions h3 {
-            color: #3498db;
-            margin-bottom: 15px;
-            font-size: 1.2rem;
-        }
-        
-        .instructions p {
-            margin-bottom: 10px;
-            line-height: 1.5;
-        }
-        
-        .instructions .welcome-text {
-            font-size: 1.1rem;
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
-        
-        .instructions .platform-name {
-            color: #e74c3c;
-            font-weight: bold;
-            font-size: 1.2rem;
-            margin-bottom: 15px;
-        }
-        
-        .instructions .important {
-            color: #e74c3c;
-            font-weight: bold;
-        }
-        
-        .instructions .note {
-            background: #fff3cd;
-            padding: 10px;
-            border-radius: 5px;
-            border-right: 3px solid #ffc107;
-            margin: 10px 0;
-        }
-
-        .error-message {
-            color: #f44336;
-            font-size: 12px;
-            margin-top: 5px;
-            display: none;
-        }
-
-        .form-group input.error {
-            border-color: #f44336;
-        }
+        .instructions { background: #f8f9fa; border-radius: 10px; padding: 20px; margin-bottom: 25px; border-right: 4px solid #3498db; }
+        .instructions h3 { color: #3498db; margin-bottom: 15px; font-size: 1.2rem; }
+        .instructions p { margin-bottom: 10px; line-height: 1.5; }
+        .instructions .welcome-text { font-size: 1.1rem; font-weight: bold; margin-bottom: 15px; }
+        .instructions .platform-name { color: #e74c3c; font-weight: bold; font-size: 1.2rem; margin-bottom: 15px; }
+        .instructions .important { color: #e74c3c; font-weight: bold; }
+        .error-message { color: #f44336; font-size: 12px; margin-top: 5px; display: none; }
+        .form-group input.error { border-color: #f44336; }
+        #mobile-country-label { color: #3498db; font-size: 0.9em; font-weight: normal; }
     </style>
 </head>
 <body>
@@ -379,14 +84,6 @@
             <p class="welcome-text">مرحب بك</p>
             <p class="platform-name">منصة AZ السوق الشامل لتلبية احتياجك بالكامل</p>
             <p>قم بإدخال جميع البيانات الخاصة بك بشكل صحيح علماً ان جميعها مهمة لقبول تسجيل الانضمام</p>
-            <div class="note">
-                <strong>ملاحظة خاصة برقم الجوال:</strong><br>
-                • يجب أن يكون الرقم مكوناً من 9 أرقام بالضبط.<br>
-                • يجب أن يبدأ الرقم بإحدى البادئات التالية لشركات الاتصال في اليمن:<br>
-                <strong>70</strong> (واي Y)، <strong>71</strong> (يو You)، <strong>73</strong> (سبأفون)، <strong>77</strong> أو <strong>78</strong> (يمن موبايل).<br>
-                • الرقم مرتبط بحساب واتساب لتصلك رسالة التفعيل (يمكنك إخفاء الرقم عن المجتمع لاحقاً).
-            </div>
-            <p>قم بالنقر على زر تقديم طلب الانضمام</p>
         </div>
         
         <div class="form-row">
@@ -394,7 +91,6 @@
                 <label for="merchant-username" class="required">اسم المستخدم</label>
                 <input type="text" id="merchant-username" placeholder="أدخل اسم المستخدم" required>
             </div>
-            
             <div class="form-group" style="display: none;">
                 <label for="merchant-password" class="required">كلمة المرور</label>
                 <input type="password" id="merchant-password" placeholder="أدخل كلمة المرور" required>
@@ -406,7 +102,6 @@
                 <label for="merchant-name" class="required">الاسم التجاري</label>
                 <input type="text" id="merchant-name" placeholder="أدخل الاسم التجاري للمحل" required>
             </div>
-            
             <div class="form-group">
                 <label for="merchant-job" class="required">نوع النشاط</label>
                 <select id="merchant-job" required>
@@ -423,7 +118,6 @@
                     <option value="inactive">موقف</option>
                 </select>
             </div>
-            
             <div class="form-group">
                 <label for="merchant-governorate" class="required">المحافظة</label>
                 <select id="merchant-governorate" required>
@@ -439,7 +133,6 @@
                     <option value="">اختر المنطقة</option>
                 </select>
             </div>
-            
             <div class="form-group" style="display: none;">
                 <label for="merchant-phone">رقم الهاتف الثابت</label>
                 <input type="tel" id="merchant-phone" placeholder="أدخل رقم الهاتف الثابت">
@@ -448,13 +141,12 @@
         
         <div class="form-row">
             <div class="form-group">
-                <label for="merchant-mobile" class="required">رقم الجوال/واتساب</label>
+                <label for="merchant-mobile" class="required">رقم الجوال/واتساب <span id="mobile-country-label">(اليمن)</span></label>
                 <input type="tel" id="merchant-mobile" placeholder="أدخل رقم الجوال (9 أرقام)" required maxlength="9">
                 <div id="mobile-format-error" class="error-message">⚠️ رقم الجوال يجب أن يتكون من 9 أرقام بالضبط</div>
                 <div id="mobile-prefix-error" class="error-message">⚠️ رقم الجوال يجب أن يبدأ بـ (70, 71, 73, 77, 78) لشركات واي، يو، سبأفون، يمن موبايل</div>
                 <div id="mobile-exist-error" class="error-message">⚠️ رقم الجوال مستخدم من قبل، يرجى إدخال رقم آخر</div>
             </div>
-            
             <div class="form-group" style="display: none;">
                 <label for="merchant-ip">أيبي هاتف العميل</label>
                 <input type="text" id="merchant-ip" placeholder="أدخل أيبي الهاتف">
@@ -466,12 +158,9 @@
                 <label for="merchant-location">الموقع</label>
                 <div class="location-group">
                     <input type="text" id="merchant-location" placeholder="إحداثيات الموقع (خط العرض, خط الطول)" readonly>
-                    <button type="button" class="btn btn-location" id="get-location-btn">
-                        <i class="fas fa-map-marker-alt"></i>
-                    </button>
+                    <button type="button" class="btn btn-location" id="get-location-btn"><i class="fas fa-map-marker-alt"></i></button>
                 </div>
             </div>
-            
             <div class="form-group">
                 <label for="merchant-facebook">رابط الفيسبوك</label>
                 <input type="url" id="merchant-facebook" placeholder="https://facebook.com/username">
@@ -483,7 +172,6 @@
                 <label for="merchant-instagram">رابط انستجرام</label>
                 <input type="url" id="merchant-instagram" placeholder="https://instagram.com/username">
             </div>
-            
             <div class="form-group">
                 <label for="merchant-twitter">رابط تويتر</label>
                 <input type="url" id="merchant-twitter" placeholder="https://twitter.com/username">
@@ -495,7 +183,6 @@
                 <label for="merchant-youtube">رابط يوتيوب</label>
                 <input type="url" id="merchant-youtube" placeholder="https://youtube.com/username">
             </div>
-            
             <div class="form-group">
                 <label for="merchant-google">رابط موقع جوجل</label>
                 <input type="url" id="merchant-google" placeholder="https://g.page/business-name">
@@ -513,15 +200,11 @@
         <p>© 2023 السوق الشامل - نظام إدارة المتاجر</p>
     </div>
 
-    <!-- حاوية الإشعارات -->
     <div class="toast-container" id="toastContainer"></div>
 
     <script>
         // تهيئة Firebase
-        const firebaseConfig = {
-            databaseURL: "https://chat-fat-free-default-rtdb.firebaseio.com/"
-        };
-        
+        const firebaseConfig = { databaseURL: "https://chat-fat-free-default-rtdb.firebaseio.com/" };
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
         
@@ -536,6 +219,7 @@
         const mobileFormatError = document.getElementById('mobile-format-error');
         const mobilePrefixError = document.getElementById('mobile-prefix-error');
         const mobileExistError = document.getElementById('mobile-exist-error');
+        const mobileCountryLabel = document.getElementById('mobile-country-label');
         const ipInput = document.getElementById('merchant-ip');
         const locationInput = document.getElementById('merchant-location');
         const facebookInput = document.getElementById('merchant-facebook');
@@ -551,59 +235,140 @@
         let isMobileFormatValid = false;
         let isMobilePrefixValid = false;
         let isMobileUnique = false;
+        let currentMobileMode = 'yemen'; // 'yemen' أو 'saudi'
         
-        // البادئات المسموحة: 70 واي، 71 يو، 73 سبأفون، 77 و 78 يمن موبايل
-        const allowedPrefixes = ['70', '71', '73', '77', '78'];
+        // ==== ثوابت البادئات ====
+        const yemenPrefixes = ['70', '71', '73', '77', '78'];
+        const saudiPrefixes3 = ['050', '053', '054', '055', '056', '058', '059'];
+        const saudiPrefixes4 = ['0570', '0571', '0572', '0576', '0577', '0578'];
         
         document.addEventListener('DOMContentLoaded', function() {
             loadGovernoratesToSelect();
             setupEventListeners();
+            updateMobileValidationMode();
         });
         
         function setupEventListeners() {
             addMerchantBtn.addEventListener('click', addMerchant);
-            governorateSelect.addEventListener('change', updateAreaDropdown);
-            
-            mobileInput.addEventListener('input', function() {
-                validateMobileFull();
+            governorateSelect.addEventListener('change', function() {
+                updateAreaDropdown();
+                updateMobileValidationMode();
             });
-            
-            mobileInput.addEventListener('blur', function() {
-                validateMobileFull();
-            });
+            mobileInput.addEventListener('input', function() { validateMobileFull(); });
+            mobileInput.addEventListener('blur', function() { validateMobileFull(); });
         }
         
-        // التحقق من صيغة الرقم وبدايته
+        // ==== التحقق من أن المحافظة سعودية ====
+        function isSaudiGovernorate() {
+            const govId = governorateSelect.value;
+            if (!govId || !governoratesData[govId]) return false;
+            const govName = (governoratesData[govId].name || '').toLowerCase().trim();
+            const govIdLower = govId.toLowerCase();
+            return govName.includes('السعودية') || govName.includes('السعوديه') ||
+                   govName.includes('saudi') || govName.includes('ksa') ||
+                   govIdLower.includes('saudi') || govIdLower === 'saudi' || govIdLower === 'ksa';
+        }
+        
+        // ==== تبديل وضع التحقق من الجوال ====
+        function updateMobileValidationMode() {
+            const isSaudi = isSaudiGovernorate();
+            currentMobileMode = isSaudi ? 'saudi' : 'yemen';
+            
+            mobileInput.value = '';
+            resetMobileErrors();
+            
+            if (isSaudi) {
+                mobileInput.setAttribute('maxlength', '10');
+                mobileInput.setAttribute('placeholder', 'أدخل رقم الجوال السعودي (10 أرقام)');
+                mobileCountryLabel.textContent = '(السعودية)';
+                mobileFormatError.textContent = '⚠️ رقم الجوال السعودي يجب أن يتكون من 10 أرقام بالضبط';
+                mobilePrefixError.textContent = '⚠️ رقم الجوال يجب أن يبدأ بإحدى بادئات شركات الاتصال السعودية (STC، موبايلي، زين، فيرجن، ليبارا)';
+            } else {
+                mobileInput.setAttribute('maxlength', '9');
+                mobileInput.setAttribute('placeholder', 'أدخل رقم الجوال (9 أرقام)');
+                mobileCountryLabel.textContent = '(اليمن)';
+                mobileFormatError.textContent = '⚠️ رقم الجوال يجب أن يتكون من 9 أرقام بالضبط';
+                mobilePrefixError.textContent = '⚠️ رقم الجوال يجب أن يبدأ بـ (70, 71, 73, 77, 78) لشركات واي، يو، سبأفون، يمن موبايل';
+            }
+        }
+        
+        function resetMobileErrors() {
+            mobileFormatError.style.display = 'none';
+            mobilePrefixError.style.display = 'none';
+            mobileExistError.style.display = 'none';
+            isMobileFormatValid = false;
+            isMobilePrefixValid = false;
+            isMobileUnique = false;
+            removeErrorClass(mobileInput);
+        }
+        
+        // ==== التحقق من الصيغة والبادئة باستخدام libphonenumber-js ====
         function validateMobileFormatAndPrefix() {
             const mobile = mobileInput.value.trim();
-            const regex = /^\d{9}$/;
-            if (!regex.test(mobile)) {
-                mobileFormatError.style.display = 'block';
-                mobilePrefixError.style.display = 'none';
-                isMobileFormatValid = false;
-                isMobilePrefixValid = false;
-                addErrorClass(mobileInput);
+            resetMobileErrors();
+            
+            if (!mobile) {
                 return false;
-            } else {
-                mobileFormatError.style.display = 'none';
-                isMobileFormatValid = true;
             }
             
-            const prefix = mobile.substring(0, 2);
-            if (allowedPrefixes.includes(prefix)) {
-                mobilePrefixError.style.display = 'none';
-                isMobilePrefixValid = true;
+            const countryCode = currentMobileMode === 'saudi' ? 'SA' : 'YE';
+            
+            let isValidByLib = false;
+            let e164Number = '';
+            try {
+                if (typeof libphonenumber !== 'undefined' && libphonenumber.parsePhoneNumber) {
+                    const parsed = libphonenumber.parsePhoneNumber(mobile, countryCode);
+                    if (parsed && parsed.isValid()) {
+                        isValidByLib = true;
+                        e164Number = parsed.number;
+                    }
+                } else {
+                    console.warn('libphonenumber-js غير محملة، سيتم استخدام التحقق اليدوي.');
+                }
+            } catch (e) {
+                isValidByLib = false;
+            }
+            
+            const expectedLength = currentMobileMode === 'saudi' ? 10 : 9;
+            const lengthOk = mobile.length === expectedLength;
+            isMobileFormatValid = lengthOk;
+            
+            if (!lengthOk) {
+                mobileFormatError.style.display = 'block';
+                addErrorClass(mobileInput);
+                return false;
+            }
+            
+            let prefixOk = false;
+            if (currentMobileMode === 'saudi') {
+                const p3 = mobile.substring(0, 3);
+                const p4 = mobile.substring(0, 4);
+                prefixOk = saudiPrefixes3.includes(p3) || saudiPrefixes4.includes(p4);
             } else {
+                const p2 = mobile.substring(0, 2);
+                prefixOk = yemenPrefixes.includes(p2);
+            }
+            isMobilePrefixValid = prefixOk;
+            
+            if (!prefixOk) {
                 mobilePrefixError.style.display = 'block';
-                isMobilePrefixValid = false;
+                addErrorClass(mobileInput);
+                return false;
+            }
+            
+            if (!isValidByLib) {
+                mobilePrefixError.style.display = 'block';
+                mobilePrefixError.textContent = '⚠️ رقم الجوال غير صالح وفقاً لخطة الترقيم الدولية، يرجى التأكد من الرقم';
                 addErrorClass(mobileInput);
                 return false;
             }
             
             removeErrorClass(mobileInput);
+            mobileInput.dataset.e164 = e164Number;
             return true;
         }
         
+        // ==== التحقق من الفرادة ====
         async function checkMobileUniqueness() {
             const mobile = mobileInput.value.trim();
             if (!isMobileFormatValid || !isMobilePrefixValid || !mobile) {
@@ -611,7 +376,6 @@
                 mobileExistError.style.display = 'none';
                 return false;
             }
-            
             try {
                 const snapshot = await database.ref('merchants').orderByChild('mobile').equalTo(mobile).once('value');
                 if (snapshot.exists()) {
@@ -646,8 +410,13 @@
         async function isMobileValidForSubmit() {
             const formatOk = validateMobileFormatAndPrefix();
             if (!formatOk) {
-                if (!isMobileFormatValid) showToast('رقم الجوال يجب أن يتكون من 9 أرقام بالضبط', 'error');
-                else if (!isMobilePrefixValid) showToast('رقم الجوال يجب أن يبدأ بـ 70، 71، 73، 77، 78 (شركات واي، يو، سبأفون، يمن موبايل)', 'error');
+                if (currentMobileMode === 'saudi') {
+                    if (!isMobileFormatValid) showToast('رقم الجوال السعودي يجب أن يتكون من 10 أرقام بالضبط', 'error');
+                    else if (!isMobilePrefixValid) showToast('رقم الجوال يجب أن يبدأ بإحدى بادئات شركات الاتصال السعودية (STC: 050/053/055، موبايلي: 054/056، زين: 058/059، فيرجن: 0570/0571/0572، ليبارا: 0576/0577/0578)', 'error');
+                } else {
+                    if (!isMobileFormatValid) showToast('رقم الجوال يجب أن يتكون من 9 أرقام بالضبط', 'error');
+                    else if (!isMobilePrefixValid) showToast('رقم الجوال يجب أن يبدأ بـ 70، 71، 73، 77، 78 (شركات واي، يو، سبأفون، يمن موبايل)', 'error');
+                }
                 return false;
             }
             const isUnique = await checkMobileUniqueness();
@@ -658,14 +427,10 @@
             return true;
         }
         
-        function addErrorClass(element) {
-            element.classList.add('error');
-        }
+        function addErrorClass(el) { el.classList.add('error'); }
+        function removeErrorClass(el) { el.classList.remove('error'); }
         
-        function removeErrorClass(element) {
-            element.classList.remove('error');
-        }
-        
+        // ==== تحميل المحافظات ====
         async function loadGovernoratesToSelect() {
             try {
                 const snapshot = await database.ref('governorates').once('value');
@@ -694,20 +459,13 @@
         }
         
         function generateId(text) {
-            return text.toLowerCase()
-                .replace(/[أ-ي]/g, (match) => {
-                    const map = {
-                        'أ': 'a', 'ب': 'b', 'ت': 't', 'ث': 'th', 'ج': 'j', 'ح': 'h', 'خ': 'kh',
-                        'د': 'd', 'ذ': 'th', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'sh', 'ص': 's',
-                        'ض': 'd', 'ط': 't', 'ظ': 'th', 'ع': 'a', 'غ': 'gh', 'ف': 'f', 'ق': 'q',
-                        'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'و': 'w', 'ي': 'y'
-                    };
-                    return map[match] || match;
-                })
-                .replace(/\s+/g, '_')
-                .replace(/[^\w]/g, '');
+            return text.toLowerCase().replace(/[أ-ي]/g, (match) => {
+                const map = { 'أ':'a','ب':'b','ت':'t','ث':'th','ج':'j','ح':'h','خ':'kh','د':'d','ذ':'th','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'th','ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w','ي':'y' };
+                return map[match] || match;
+            }).replace(/\s+/g, '_').replace(/[^\w]/g, '');
         }
         
+        // ==== إضافة التاجر ====
         async function addMerchant() {
             const mobileValid = await isMobileValidForSubmit();
             if (!mobileValid) return;
@@ -718,6 +476,7 @@
             const governorate = governorateSelect.value;
             const area = areaSelect.value;
             const mobile = mobileInput.value.trim();
+            const e164 = mobileInput.dataset.e164 || mobile;
             const phone = phoneInput.value.trim();
             const ip = ipInput.value.trim();
             const location = locationInput.value.trim();
@@ -742,13 +501,11 @@
                     showToast('اسم المستخدم موجود مسبقاً', 'error');
                     return;
                 }
-                
                 const existingName = await database.ref('merchants').orderByChild('name').equalTo(name).once('value');
                 if (existingName.exists()) {
                     showToast('الاسم التجاري موجود مسبقاً', 'error');
                     return;
                 }
-                
                 const mobileCheckAgain = await database.ref('merchants').orderByChild('mobile').equalTo(mobile).once('value');
                 if (mobileCheckAgain.exists()) {
                     showToast('رقم الجوال مستخدم من قبل، يرجى إدخال رقم آخر', 'error');
@@ -766,6 +523,8 @@
                     area: area,
                     phone: phone,
                     mobile: mobile,
+                    mobileCountry: currentMobileMode === 'saudi' ? 'SA' : 'YE',
+                    mobileE164: e164,
                     ip: ip,
                     location: location,
                     facebook: facebook,
@@ -776,20 +535,15 @@
                     createdAt: Date.now()
                 });
                 
-                // مسح الحقول
                 usernameInput.value = '';
                 nameInput.value = '';
                 jobInput.value = 'تاجر';
                 governorateSelect.value = '';
                 areaSelect.innerHTML = '<option value="">اختر المنطقة</option>';
+                resetMobileErrors();
                 mobileInput.value = '';
-                mobileFormatError.style.display = 'none';
-                mobilePrefixError.style.display = 'none';
-                mobileExistError.style.display = 'none';
-                isMobileFormatValid = false;
-                isMobilePrefixValid = false;
-                isMobileUnique = false;
-                removeErrorClass(mobileInput);
+                delete mobileInput.dataset.e164;
+                updateMobileValidationMode();
                 
                 showSuccessMessage(username);
                 
@@ -809,10 +563,7 @@
             toast.innerHTML = `
                 <div class="toast-content">
                     <i class="fas fa-check-circle toast-icon"></i>
-                    <div>
-                        <strong>تم تقديم طلب الانضمام بنجاح!</strong><br>
-                        سيتم التواصل معك قريباً عبر الواتساب
-                    </div>
+                    <div><strong>تم تقديم طلب الانضمام بنجاح!</strong><br>سيتم التواصل معك قريباً عبر الواتساب</div>
                 </div>
                 <button class="toast-close"><i class="fas fa-times"></i></button>
                 <div class="toast-progress"><div class="toast-progress-bar"></div></div>
@@ -825,10 +576,7 @@
             const closeBtn = toast.querySelector('.toast-close');
             closeBtn.addEventListener('click', () => {
                 toast.style.opacity = '0';
-                setTimeout(() => {
-                    toastContainer.removeChild(toast);
-                    window.location.href = '1_1.html';
-                }, 300);
+                setTimeout(() => { toastContainer.removeChild(toast); window.location.href = '1_1.html'; }, 300);
             });
         }
         
@@ -837,10 +585,7 @@
             toast.className = `toast ${type}`;
             const icon = type === 'success' ? 'fa-check-circle' : (type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle');
             toast.innerHTML = `
-                <div class="toast-content">
-                    <i class="fas ${icon} toast-icon"></i>
-                    <span>${message}</span>
-                </div>
+                <div class="toast-content"><i class="fas ${icon} toast-icon"></i><span>${message}</span></div>
                 <button class="toast-close"><i class="fas fa-times"></i></button>
                 <div class="toast-progress"><div class="toast-progress-bar"></div></div>
             `;
